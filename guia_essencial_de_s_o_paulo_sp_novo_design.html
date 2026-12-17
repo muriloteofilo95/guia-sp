@@ -1,0 +1,2000 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#09090b">
+    <title>SP.GO — Guia Editorial de São Paulo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        accent: {
+                            DEFAULT: '#ff4d2e',
+                            hover: '#e63b1e',
+                        },
+                        cream: '#f6f3ee'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        html, body {
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+        @media (max-width: 640px) {
+            input, select, textarea { font-size: 16px !important; }
+        }
+        .grid-bg {
+            background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+            background-size: 18px 18px;
+        }
+    </style>
+</head>
+<body class="bg-cream text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen flex flex-col lg:flex-row transition-colors duration-200">
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-24 lg:bottom-6 right-5 z-[60] transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 px-4 py-3 rounded-full shadow-2xl flex items-center gap-2 text-xs font-bold tracking-wide">
+            <span class="w-2 h-2 rounded-full bg-accent"></span>
+            <span id="toast-text">Pronto!</span>
+        </div>
+    </div>
+
+    <!-- SIDEBAR DESKTOP (Novo Layout Vertical) -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-zinc-950 text-zinc-100 border-r border-zinc-800/80 z-30 justify-between p-6">
+        <div class="space-y-8">
+            <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                    <span class="font-display text-3xl font-bold tracking-tighter text-white">SP<span class="text-accent">.</span>GO</span>
+                    <span class="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300">Satélite</span>
+                </div>
+                <p class="text-xs text-zinc-400">O essencial da metrópole</p>
+            </div>
+
+            <nav class="space-y-1.5 text-sm font-semibold">
+                <button onclick="switchTab('explore')" id="nav-desk-explore" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-accent text-white transition cursor-pointer">
+                    <i data-lucide="compass" class="w-4 h-4"></i>
+                    <span>Explorar SP</span>
+                </button>
+                <button onclick="switchTab('map')" id="nav-desk-map" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-900 transition cursor-pointer">
+                    <i data-lucide="satellite" class="w-4 h-4"></i>
+                    <span>Visão Satélite</span>
+                </button>
+                <button onclick="switchTab('itineraries')" id="nav-desk-itineraries" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-900 transition cursor-pointer">
+                    <i data-lucide="map" class="w-4 h-4"></i>
+                    <span>Roteiros</span>
+                </button>
+                <button onclick="switchTab('events')" id="nav-desk-events" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-900 transition cursor-pointer">
+                    <i data-lucide="calendar" class="w-4 h-4"></i>
+                    <span>Agenda</span>
+                </button>
+                <button onclick="switchTab('saved')" id="nav-desk-saved" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-900 transition cursor-pointer">
+                    <span class="flex items-center gap-3">
+                        <i data-lucide="bookmark" class="w-4 h-4"></i>
+                        <span>Meu Roteiro</span>
+                    </span>
+                    <span id="desk-saved-badge" class="bg-zinc-800 text-zinc-200 px-2 py-0.5 rounded-full text-[11px] font-bold">0</span>
+                </button>
+                <button onclick="switchTab('info')" id="nav-desk-info" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-900 transition cursor-pointer">
+                    <i data-lucide="zap" class="w-4 h-4"></i>
+                    <span>Guia Rápido</span>
+                </button>
+            </nav>
+        </div>
+
+        <div class="pt-6 border-t border-zinc-800/80 space-y-3">
+            <button onclick="toggleTheme()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-xs font-semibold text-zinc-300 transition cursor-pointer">
+                <span id="theme-label">Modo Escuro</span>
+                <i id="theme-icon" data-lucide="moon" class="w-4 h-4 text-accent"></i>
+            </button>
+            <p class="text-[11px] text-zinc-500 leading-relaxed">
+                DDD (11) • Metrô & CPTM<br>
+                Emergências: 190 / 192 / 193
+            </p>
+        </div>
+    </aside>
+
+    <!-- HEADER MOBILE -->
+    <header class="lg:hidden sticky top-0 z-30 bg-zinc-950 text-white px-4 py-3.5 flex items-center justify-between border-b border-zinc-800">
+        <div class="flex items-center gap-2">
+            <span class="font-display text-2xl font-bold tracking-tighter">SP<span class="text-accent">.</span>GO</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300">Satélite</span>
+        </div>
+        <button onclick="toggleTheme()" class="p-2 rounded-full bg-zinc-900 text-accent cursor-pointer">
+            <i id="theme-icon-mob" data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+    </header>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="flex-1 lg:ml-64 px-4 sm:px-8 py-6 sm:py-8 pb-28 lg:pb-12 max-w-6xl w-full mx-auto">
+
+        <!-- ABA 1: EXPLORAR -->
+        <section id="tab-explore" class="space-y-8">
+            <!-- Hero Editorial Assimétrico -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                <div class="lg:col-span-8 bg-zinc-950 grid-bg text-white rounded-[2rem] p-7 sm:p-10 flex flex-col justify-between gap-8 relative overflow-hidden">
+                    <div class="space-y-4 max-w-xl relative z-10">
+                        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-accent">
+                            <span class="w-2 h-2 rounded-full bg-accent animate-pulse"></span>
+                            Edição Essencial • Vista de Cima
+                        </span>
+                        <h1 class="font-display text-3xl sm:text-5xl font-bold leading-[1.05] tracking-tight">
+                            São Paulo direta ao ponto, sem excesso.
+                        </h1>
+                        <p class="text-sm sm:text-base text-zinc-400 leading-relaxed">
+                            Uma curadoria enxuta com os parques, museus, vistas e bairros mais icônicos da capital — todos integrados ao modo satélite.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-3 relative z-10">
+                        <button onclick="switchTab('map')" class="px-5 py-3 rounded-full bg-accent hover:bg-accent-hover text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition cursor-pointer">
+                            <i data-lucide="satellite" class="w-4 h-4"></i>
+                            Explorar por Satélite
+                        </button>
+                        <button onclick="switchTab('itineraries')" class="px-5 py-3 rounded-full bg-zinc-800 hover:bg-zinc-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-2 transition cursor-pointer">
+                            Ver Roteiros
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Card de Atalho / Stats -->
+                <div class="lg:col-span-4 bg-white dark:bg-zinc-900 rounded-[2rem] p-6 sm:p-7 border border-zinc-200 dark:border-zinc-800 flex flex-col justify-between gap-6">
+                    <div class="space-y-1">
+                        <span class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Curadoria</span>
+                        <h2 class="font-display text-4xl font-bold tracking-tight text-zinc-900 dark:text-white">70<span class="text-accent">+</span></h2>
+                        <p class="text-xs text-zinc-500 dark:text-zinc-400">Pontos essenciais selecionados perto de estações de metrô.</p>
+                    </div>
+                    <div class="space-y-3 pt-4 border-t border-zinc-100 dark:border-zinc-800 text-xs">
+                        <div class="flex items-center justify-between">
+                            <span class="text-zinc-500 dark:text-zinc-400">Melhor transporte</span>
+                            <span class="font-bold">Metrô / CPTM</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-zinc-500 dark:text-zinc-400">Modo do mapa</span>
+                            <span class="font-bold text-accent">Satélite ativo</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Busca e Filtros Compactos -->
+            <div class="space-y-4">
+                <div class="flex flex-col md:flex-row gap-3">
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="w-4 h-4 text-zinc-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
+                        <input
+                            id="search-input"
+                            type="text"
+                            oninput="renderExplore()"
+                            placeholder="Buscar parque, museu, bairro ou prato..."
+                            class="w-full pl-11 pr-10 py-3 rounded-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:ring-2 focus:ring-accent text-sm"
+                        >
+                        <button id="clear-search-btn" onclick="clearSearch()" class="hidden text-zinc-400 hover:text-zinc-600 absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-1.5 bg-white dark:bg-zinc-900 p-1.5 rounded-full border border-zinc-200 dark:border-zinc-800 text-xs">
+                        <button onclick="setQuickFilter('all')" id="qf-all" class="px-3.5 py-1.5 rounded-full font-bold bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 transition cursor-pointer">Todos</button>
+                        <button onclick="setQuickFilter('free')" id="qf-free" class="px-3 py-1.5 rounded-full font-semibold text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition cursor-pointer">Grátis</button>
+                        <button onclick="setQuickFilter('sun')" id="qf-sun" class="px-3 py-1.5 rounded-full font-semibold text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition cursor-pointer">☀️ Sol</button>
+                        <button onclick="setQuickFilter('rain')" id="qf-rain" class="px-3 py-1.5 rounded-full font-semibold text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition cursor-pointer">🌧️ Chuva</button>
+                    </div>
+                </div>
+
+                <!-- Categorias -->
+                <div id="category-filters" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+            </div>
+
+            <!-- Contador -->
+            <div class="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400 border-b border-zinc-200 dark:border-zinc-800 pb-3">
+                <span id="results-count" class="font-semibold uppercase tracking-wider">10 locais</span>
+                <div class="flex items-center gap-1.5">
+                    <button onclick="setPeriodFilter('all')" id="pf-all" class="px-2.5 py-1 rounded-full font-bold bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 cursor-pointer">Tudo</button>
+                    <button onclick="setPeriodFilter('morning')" id="pf-morning" class="px-2.5 py-1 rounded-full font-semibold text-zinc-500 hover:text-zinc-900 dark:hover:text-white cursor-pointer">Manhã</button>
+                    <button onclick="setPeriodFilter('afternoon')" id="pf-afternoon" class="px-2.5 py-1 rounded-full font-semibold text-zinc-500 hover:text-zinc-900 dark:hover:text-white cursor-pointer">Tarde</button>
+                    <button onclick="setPeriodFilter('night')" id="pf-night" class="px-2.5 py-1 rounded-full font-semibold text-zinc-500 hover:text-zinc-900 dark:hover:text-white cursor-pointer">Noite</button>
+                </div>
+            </div>
+
+            <!-- Grade Editorial de Locais -->
+            <div id="places-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+        </section>
+
+        <!-- ABA 2: MAPA SATÉLITE -->
+        <section id="tab-map" class="hidden space-y-5">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-widest text-accent">Vista Orbital</span>
+                    <h2 class="font-display text-3xl font-bold tracking-tight">Mapa de Satélite</h2>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="setMapStyle('satellite')" id="btn-map-satellite" class="px-4 py-2 rounded-full text-xs font-bold bg-accent text-white cursor-pointer flex items-center gap-1.5">
+                        <i data-lucide="satellite" class="w-3.5 h-3.5"></i> Satélite
+                    </button>
+                    <button onclick="setMapStyle('roadmap')" id="btn-map-roadmap" class="px-4 py-2 rounded-full text-xs font-semibold bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 cursor-pointer">
+                        Mapa
+                    </button>
+                    <button onclick="locateUserApproximate()" class="px-4 py-2 rounded-full text-xs font-bold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 cursor-pointer flex items-center gap-1.5">
+                        <i data-lucide="navigation" class="w-3.5 h-3.5"></i> Minha posição
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+                <input
+                    id="map-search-input"
+                    type="text"
+                    oninput="renderMapView()"
+                    placeholder="Filtrar ponto no satélite..."
+                    class="flex-1 px-4 py-2.5 rounded-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
+                >
+                <select id="map-category-select" onchange="renderMapView()" class="px-4 py-2.5 rounded-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-sm focus:outline-none">
+                    <option value="Todos">Todas as categorias</option>
+                    <option value="Parques">Parques</option>
+                    <option value="Cultura">Cultura</option>
+                    <option value="Gastronomia">Gastronomia</option>
+                    <option value="Passeio & Compras">Passeio & Compras</option>
+                    <option value="Esporte">Esporte</option>
+                </select>
+            </div>
+
+            <div id="map-places-chips" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+            <div class="relative w-full h-[420px] sm:h-[540px] rounded-[2rem] overflow-hidden border border-zinc-200 dark:border-zinc-800 shadow-lg bg-zinc-900">
+                <iframe
+                    id="google-maps-iframe"
+                    title="Satélite de São Paulo"
+                    src="https://maps.google.com/maps?q=Avenida+Paulista,+Sao+Paulo,+SP&z=16&t=k&output=embed"
+                    class="w-full h-full border-0"
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"
+                ></iframe>
+                <div id="map-selected-card" class="hidden sm:block sm:absolute bottom-4 left-4 w-80 bg-zinc-950/90 text-white backdrop-blur-md rounded-2xl p-4 border border-white/15"></div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+                <span id="user-location-label" class="text-zinc-500">Referência: Avenida Paulista, SP</span>
+                <div class="flex gap-2">
+                    <a id="external-gmaps-link" href="https://www.google.com/maps/search/?api=1&query=Avenida+Paulista+Sao+Paulo+SP" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-bold">
+                        Google Maps ↗
+                    </a>
+                    <a id="external-waze-link" href="https://waze.com/ul?q=Avenida%20Paulista%20Sao%20Paulo&navigate=yes" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full bg-sky-500 text-white font-bold">
+                        Waze ↗
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABA 3: ROTEIROS -->
+        <section id="tab-itineraries" class="hidden space-y-6">
+            <div>
+                <span class="text-[11px] font-bold uppercase tracking-widest text-accent">Planejamento</span>
+                <h2 class="font-display text-3xl font-bold tracking-tight">Roteiros Curtos</h2>
+            </div>
+            <div id="itineraries-list" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+        </section>
+
+        <!-- ABA 4: AGENDA -->
+        <section id="tab-events" class="hidden space-y-6">
+            <div>
+                <span class="text-[11px] font-bold uppercase tracking-widest text-accent">Calendário</span>
+                <h2 class="font-display text-3xl font-bold tracking-tight">Agenda Essencial</h2>
+            </div>
+            <div id="events-list" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+        </section>
+
+        <!-- ABA 5: MEU ROTEIRO -->
+        <section id="tab-saved" class="hidden space-y-8">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-widest text-accent">Sua Lista</span>
+                    <h2 class="font-display text-3xl font-bold tracking-tight">Meu Roteiro</h2>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="copyItineraryText()" class="px-4 py-2 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-bold cursor-pointer">Copiar texto</button>
+                    <button onclick="clearFavorites()" class="px-4 py-2 rounded-full border border-zinc-300 dark:border-zinc-700 text-xs font-semibold cursor-pointer">Limpar</button>
+                </div>
+            </div>
+
+            <div class="bg-zinc-950 text-white rounded-[2rem] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Estimativa por pessoa</span>
+                    <div id="budget-range-text" class="font-display text-3xl sm:text-4xl font-bold mt-1">R$ 0 — R$ 0</div>
+                    <p id="budget-detail-text" class="text-xs text-zinc-400 mt-1">Salve pontos para calcular.</p>
+                </div>
+                <span id="visited-counter-badge" class="px-4 py-2 rounded-full bg-accent text-white text-xs font-bold self-start sm:self-center">0 visitados</span>
+            </div>
+
+            <div id="saved-places-container"></div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white dark:bg-zinc-900 rounded-[2rem] p-6 border border-zinc-200 dark:border-zinc-800 space-y-3">
+                    <h3 class="font-display text-lg font-bold">Anotações</h3>
+                    <textarea id="user-notes" rows="4" oninput="saveNotes()" placeholder="Reservas, estações de metrô, lembretes..." class="w-full p-4 rounded-2xl bg-cream dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-accent"></textarea>
+                </div>
+
+                <div class="bg-white dark:bg-zinc-900 rounded-[2rem] p-6 border border-zinc-200 dark:border-zinc-800 space-y-4">
+                    <h3 class="font-display text-lg font-bold">Checklist</h3>
+                    <div class="flex gap-2">
+                        <input id="checklist-input" type="text" onkeydown="if(event.key==='Enter') addChecklistItem()" placeholder="Ex: Bilhete Único..." class="flex-1 px-4 py-2.5 rounded-full bg-cream dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm focus:outline-none">
+                        <button onclick="addChecklistItem()" class="px-5 py-2.5 rounded-full bg-accent text-white text-xs font-bold cursor-pointer">Add</button>
+                    </div>
+                    <ul id="checklist-items" class="space-y-2 max-h-48 overflow-y-auto"></ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABA 6: GUIA RÁPIDO -->
+        <section id="tab-info" class="hidden space-y-6">
+            <div>
+                <span class="text-[11px] font-bold uppercase tracking-widest text-accent">Utilidade</span>
+                <h2 class="font-display text-3xl font-bold tracking-tight">Guia Rápido</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white dark:bg-zinc-900 rounded-[2rem] p-7 border border-zinc-200 dark:border-zinc-800 space-y-3">
+                    <h3 class="font-display text-xl font-bold">Mobilidade</h3>
+                    <ul class="text-sm text-zinc-600 dark:text-zinc-300 space-y-2.5">
+                        <li>• <strong>Metrô & CPTM:</strong> a forma mais rápida de atravessar a cidade.</li>
+                        <li>• <strong>Paulista Aberta:</strong> aos domingos, a avenida vira parque linear para pedestres e bikes.</li>
+                        <li>• <strong>Horário de pico:</strong> evite deslocamentos de carro entre 17h30 e 20h.</li>
+                    </ul>
+                </div>
+
+                <div class="bg-zinc-950 text-white rounded-[2rem] p-7 space-y-4">
+                    <h3 class="font-display text-xl font-bold">Emergências</h3>
+                    <div class="grid grid-cols-2 gap-3 text-sm">
+                        <a href="tel:190" class="p-4 rounded-2xl bg-zinc-900 hover:bg-zinc-800 transition">
+                            <div class="font-display text-2xl font-bold text-accent">190</div>
+                            <div class="text-xs text-zinc-400">Polícia</div>
+                        </a>
+                        <a href="tel:192" class="p-4 rounded-2xl bg-zinc-900 hover:bg-zinc-800 transition">
+                            <div class="font-display text-2xl font-bold text-accent">192</div>
+                            <div class="text-xs text-zinc-400">SAMU</div>
+                        </a>
+                        <a href="tel:193" class="p-4 rounded-2xl bg-zinc-900 hover:bg-zinc-800 transition">
+                            <div class="font-display text-2xl font-bold text-accent">193</div>
+                            <div class="text-xs text-zinc-400">Bombeiros</div>
+                        </a>
+                        <a href="tel:199" class="p-4 rounded-2xl bg-zinc-900 hover:bg-zinc-800 transition">
+                            <div class="font-display text-2xl font-bold text-accent">199</div>
+                            <div class="text-xs text-zinc-400">Defesa Civil</div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- NAVEGAÇÃO MOBILE INFERIOR -->
+    <nav class="lg:hidden fixed bottom-0 left-0 right-0 bg-zinc-950/95 backdrop-blur border-t border-zinc-800 z-30 safe-bottom">
+        <div class="grid grid-cols-6 text-[10px] font-bold">
+            <button onclick="switchTab('explore')" id="nav-mob-explore" class="py-3 flex flex-col items-center gap-1 text-accent cursor-pointer">
+                <i data-lucide="compass" class="w-4 h-4"></i><span>Explorar</span>
+            </button>
+            <button onclick="switchTab('map')" id="nav-mob-map" class="py-3 flex flex-col items-center gap-1 text-zinc-400 cursor-pointer">
+                <i data-lucide="satellite" class="w-4 h-4"></i><span>Satélite</span>
+            </button>
+            <button onclick="switchTab('itineraries')" id="nav-mob-itineraries" class="py-3 flex flex-col items-center gap-1 text-zinc-400 cursor-pointer">
+                <i data-lucide="map" class="w-4 h-4"></i><span>Roteiros</span>
+            </button>
+            <button onclick="switchTab('events')" id="nav-mob-events" class="py-3 flex flex-col items-center gap-1 text-zinc-400 cursor-pointer">
+                <i data-lucide="calendar" class="w-4 h-4"></i><span>Agenda</span>
+            </button>
+            <button onclick="switchTab('saved')" id="nav-mob-saved" class="py-3 flex flex-col items-center gap-1 text-zinc-400 relative cursor-pointer">
+                <i data-lucide="bookmark" class="w-4 h-4"></i><span>Salvos</span>
+                <span id="mob-saved-badge" class="hidden absolute top-1.5 right-2.5 bg-accent text-white px-1.5 rounded-full text-[9px]">0</span>
+            </button>
+            <button onclick="switchTab('info')" id="nav-mob-info" class="py-3 flex flex-col items-center gap-1 text-zinc-400 cursor-pointer">
+                <i data-lucide="zap" class="w-4 h-4"></i><span>Guia</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- MODAL -->
+    <div id="place-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) closeModal()">
+        <div id="place-modal-content" class="bg-white dark:bg-zinc-900 rounded-t-[2rem] sm:rounded-[2rem] max-w-lg w-full max-h-[92vh] overflow-y-auto p-6 sm:p-7 border border-zinc-200 dark:border-zinc-800 safe-bottom"></div>
+    </div>
+
+    <script>
+        const places = [
+            {
+                id: 'parque-ibirapuera',
+                name: 'Parque Ibirapuera',
+                category: 'Parques',
+                emoji: '🌳',
+                neighborhood: 'Vila Mariana',
+                address: 'Av. Pedro Álvares Cabral – Vila Mariana, São Paulo, SP',
+                hours: '5h às 0h',
+                priceLevel: 'Gratuito',
+                minCost: 0, maxCost: 0,
+                periods: ['morning', 'afternoon', 'night'],
+                weatherSuitability: ['sun'],
+                coords: [-23.5874, -46.6576],
+                description: 'O principal parque da cidade, com lagos, ciclovia, museus e amplos gramados.',
+                tip: 'Alugue uma bike ou veja o pôr do sol perto do lago.'
+            },
+            {
+                id: 'avenida-paulista',
+                name: 'Avenida Paulista',
+                category: 'Passeio & Compras',
+                emoji: '🏙️',
+                neighborhood: 'Bela Vista',
+                address: 'Av. Paulista – São Paulo, SP',
+                hours: '24h (aberta a pedestres aos domingos)',
+                priceLevel: 'Gratuito',
+                minCost: 0, maxCost: 0,
+                periods: ['morning', 'afternoon', 'night'],
+                weatherSuitability: ['sun'],
+                coords: [-23.5614, -46.6565],
+                description: 'O eixo cultural e financeiro de SP, cheio de cafés, centros culturais e shoppings.',
+                tip: 'Acesso fácil pelas estações Consolação, Trianon-Masp e Brigadeiro.'
+            },
+            {
+                id: 'masp',
+                name: 'MASP',
+                category: 'Cultura',
+                emoji: '🖼️',
+                neighborhood: 'Av. Paulista',
+                address: 'Av. Paulista, 1578 – Bela Vista, São Paulo, SP',
+                hours: 'Ter 10h-20h • Qua a Dom 10h-18h',
+                priceLevel: 'Grátis às terças (pago demais dias)',
+                minCost: 0, maxCost: 75,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['rain'],
+                coords: [-23.5614, -46.6559],
+                description: 'Um dos museus mais icônicos da América Latina, famoso pelos cavaletes de cristal.',
+                tip: 'Reserve o ingresso online com antecedência.'
+            },
+            {
+                id: 'pinacoteca',
+                name: 'Pinacoteca',
+                category: 'Cultura',
+                emoji: '🏛️',
+                neighborhood: 'Luz',
+                address: 'Praça da Luz, 2 – Luz, São Paulo, SP',
+                hours: 'Qua a Seg 10h-18h',
+                priceLevel: 'Grátis aos sábados',
+                minCost: 0, maxCost: 35,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['rain'],
+                coords: [-23.5343, -46.6339],
+                description: 'O museu de arte mais antigo da cidade, com arquitetura histórica ao lado do Parque da Luz.',
+                tip: 'Desça direto na Estação da Luz (Metrô/CPTM).'
+            },
+            {
+                id: 'mercado-municipal',
+                name: 'Mercadão',
+                category: 'Gastronomia',
+                emoji: '🥪',
+                neighborhood: 'Centro Histórico',
+                address: 'Rua da Cantareira, 306 – Centro, São Paulo, SP',
+                hours: 'Diariamente, 6h-18h',
+                priceLevel: 'R$ 40 a R$ 110',
+                minCost: 40, maxCost: 110,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['rain'],
+                coords: [-23.5419, -46.6292],
+                description: 'Vitrais históricos, frutas raras, sanduíche de mortadela e pastel de bacalhau.',
+                tip: 'As porções são enormes — vale dividir.'
+            },
+            {
+                id: 'bairro-liberdade',
+                name: 'Liberdade',
+                category: 'Gastronomia',
+                emoji: '🏮',
+                neighborhood: 'Liberdade',
+                address: 'Praça da Liberdade – São Paulo, SP',
+                hours: 'Diurno (feirinha sáb e dom)',
+                priceLevel: 'Gratuito (gastos a partir de R$ 25)',
+                minCost: 0, maxCost: 80,
+                periods: ['morning', 'afternoon', 'night'],
+                weatherSuitability: ['sun'],
+                coords: [-23.5558, -46.6352],
+                description: 'Cultura japonesa e oriental, mercadinhos, lámens e doces típicos.',
+                tip: 'Chegue cedo no fim de semana para evitar movimento intenso.'
+            },
+            {
+                id: 'beco-do-batman',
+                name: 'Beco do Batman',
+                category: 'Cultura',
+                emoji: '🎨',
+                neighborhood: 'Vila Madalena',
+                address: 'Rua Medeiros de Albuquerque, 82 – Vila Madalena, SP',
+                hours: '24h',
+                priceLevel: 'Gratuito',
+                minCost: 0, maxCost: 0,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['sun'],
+                coords: [-23.5567, -46.6865],
+                description: 'Galeria urbana a céu aberto com muros cobertos de arte e grafite.',
+                tip: 'Combine com um café ou almoço na Vila Madalena.'
+            },
+            {
+                id: 'farol-santander',
+                name: 'Farol Santander',
+                category: 'Cultura',
+                emoji: '🔭',
+                neighborhood: 'Centro',
+                address: 'Rua João Brícola, 24 – Centro, São Paulo, SP',
+                hours: 'Ter a Dom 9h-20h',
+                priceLevel: 'A partir de R$ 40',
+                minCost: 40, maxCost: 60,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['rain'],
+                coords: [-23.5458, -46.6340],
+                description: 'Mirante panorâmico no topo de um prédio histórico, com exposições e café.',
+                tip: 'Excelente vista do centro em dias de céu aberto.'
+            },
+            {
+                id: 'allianz-parque',
+                name: 'Allianz Parque',
+                category: 'Esporte',
+                emoji: '⚽',
+                neighborhood: 'Barra Funda',
+                address: 'Av. Francisco Matarazzo, 1705 – Água Branca, SP',
+                hours: 'Conforme calendário',
+                priceLevel: 'Ingressos variados',
+                minCost: 0, maxCost: 120,
+                periods: ['morning', 'afternoon', 'night'],
+                weatherSuitability: ['sun'],
+                coords: [-23.5275, -46.6785],
+                description: 'Arena moderna para grandes shows e jogos perto do Parque da Água Branca.',
+                tip: 'Estação Palmeiras-Barra Funda a poucos minutos a pé.'
+            },
+            {
+                id: 'rua-25-de-marco',
+                name: 'Rua 25 de Março',
+                category: 'Passeio & Compras',
+                emoji: '🛍️',
+                neighborhood: 'Centro',
+                address: 'Rua 25 de Março – Centro, São Paulo, SP',
+                hours: 'Seg a Sáb (comercial)',
+                priceLevel: 'Gratuito',
+                minCost: 0, maxCost: 100,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['sun'],
+                coords: [-23.5446, -46.6322],
+                description: 'Maior polo de comércio popular da América Latina.',
+                tip: 'Mantenha seus pertences à frente e prefira ir de Metrô (São Bento).'
+            },
+            {
+                id: 'catedral-da-se',
+                name: 'Catedral da Sé',
+                category: 'Cultura',
+                emoji: '⛪',
+                neighborhood: 'Centro',
+                address: 'Praça da Sé – Centro, São Paulo, SP',
+                hours: 'Seg a Sex 8h-19h • Sáb e Dom 8h-17h',
+                priceLevel: 'Gratuito',
+                minCost: 0, maxCost: 0,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['rain'],
+                coords: [-23.5513, -46.6344],
+                description: 'Marco zero da cidade e uma das maiores igrejas neogóticas do mundo.',
+                tip: 'Fica bem em frente à Estação Sé do Metrô.'
+            },
+            {
+                id: 'theatro-municipal',
+                name: 'Theatro Municipal',
+                category: 'Cultura',
+                emoji: '🎭',
+                neighborhood: 'Centro Histórico',
+                address: 'Praça Ramos de Azevedo – República, São Paulo, SP',
+                hours: 'Conforme programação e visitas guiadas',
+                priceLevel: 'Gratuito (visitas) ou ingressos',
+                minCost: 0, maxCost: 80,
+                periods: ['morning', 'afternoon', 'night'],
+                weatherSuitability: ['rain'],
+                coords: [-23.5452, -46.6386],
+                description: 'Palco histórico inaugurado em 1911 com arquitetura inspirada na Ópera de Paris.',
+                tip: 'Consulte o site oficial para agendar visitas guiadas gratuitas.'
+            },
+            {
+                id: 'museu-do-ipiranga',
+                name: 'Museu do Ipiranga',
+                category: 'Cultura',
+                emoji: '🏰',
+                neighborhood: 'Ipiranga',
+                address: 'Parque da Independência – Ipiranga, São Paulo, SP',
+                hours: 'Ter a Dom 10h-17h',
+                priceLevel: 'Grátis às quartas (pago demais dias)',
+                minCost: 0, maxCost: 30,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['rain'],
+                coords: [-23.5855, -46.6096],
+                description: 'Monumento da Independência restaurado, com acervo histórico e jardins franceses.',
+                tip: 'Aproveite para caminhar no Parque da Independência em frente.'
+            },
+            {
+                id: 'museu-do-futebol',
+                name: 'Museu do Futebol',
+                category: 'Esporte',
+                emoji: '🥅',
+                neighborhood: 'Pacaembu',
+                address: 'Praça Charles Miller – Pacaembu, São Paulo, SP',
+                hours: 'Ter a Dom 9h-18h',
+                priceLevel: 'Grátis às terças (pago demais dias)',
+                minCost: 0, maxCost: 24,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['rain'],
+                coords: [-23.5477, -46.6651],
+                description: 'Exposição interativa e emocionante instalada dentro do Estádio do Pacaembu.',
+                tip: 'Ótimo passeio para famílias e fãs de esporte em dias de chuva.'
+            },
+            {
+                id: 'museu-lingua-portuguesa',
+                name: 'Museu da Língua Portuguesa',
+                category: 'Cultura',
+                emoji: '📚',
+                neighborhood: 'Luz',
+                address: 'Praça da Luz – Luz, São Paulo, SP',
+                hours: 'Ter a Dom 9h-16h30',
+                priceLevel: 'Grátis aos sábados',
+                minCost: 0, maxCost: 24,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['rain'],
+                coords: [-23.5353, -46.6352],
+                description: 'Museu interativo e tecnológico dedicado à história e riqueza do idioma.',
+                tip: 'Fica dentro da Estação da Luz, do lado da Pinacoteca.'
+            },
+            {
+                id: 'japan-house',
+                name: 'Japan House SP',
+                category: 'Cultura',
+                emoji: '🎋',
+                neighborhood: 'Av. Paulista',
+                address: 'Av. Paulista, 52 – Bela Vista, São Paulo, SP',
+                hours: 'Ter a Sex 10h-18h • Sáb, Dom e Fer 10h-19h',
+                priceLevel: 'Gratuito',
+                minCost: 0, maxCost: 0,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['rain'],
+                coords: [-23.5706, -46.6448],
+                description: 'Centro cultural moderno dedicado à arte, design, tecnologia e gastronomia japonesa.',
+                tip: 'Entrada gratuita perto da Estação Brigadeiro.'
+            },
+            {
+                id: 'parque-villa-lobos',
+                name: 'Parque Villa-Lobos',
+                category: 'Parques',
+                emoji: '🎡',
+                neighborhood: 'Alto de Pinheiros',
+                address: 'Av. Prof. Fonseca Rodrigues, 2001 – Alto de Pinheiros, SP',
+                hours: 'Diariamente, 5h30 às 19h',
+                priceLevel: 'Gratuito (roda-gigante paga à parte)',
+                minCost: 0, maxCost: 80,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['sun'],
+                coords: [-23.5469, -46.7230],
+                description: 'Parque amplo e plano com ciclovia, quadras e a famosa Roda Rico.',
+                tip: 'Acesso prático pela Estação Villa-Lobos–Jaguaré (CPTM).'
+            },
+            {
+                id: 'parque-agua-branca',
+                name: 'Parque da Água Branca',
+                category: 'Parques',
+                emoji: '🦚',
+                neighborhood: 'Barra Funda',
+                address: 'Av. Francisco Matarazzo, 455 – Água Branca, SP',
+                hours: 'Diariamente, 6h às 20h',
+                priceLevel: 'Gratuito',
+                minCost: 0, maxCost: 0,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['sun'],
+                coords: [-23.5300, -46.6705],
+                description: 'Refúgio arborizado com arquitetura rural histórica, feira orgânica e animais soltos.',
+                tip: 'Muito tranquilo para café da manhã e caminhadas.'
+            },
+            {
+                id: 'rua-oscar-freire',
+                name: 'Rua Oscar Freire',
+                category: 'Passeio & Compras',
+                emoji: '✨',
+                neighborhood: 'Jardins',
+                address: 'Rua Oscar Freire – Jardins, São Paulo, SP',
+                hours: 'Comércio em horário comercial',
+                priceLevel: 'Gratuito (passeio)',
+                minCost: 0, maxCost: 0,
+                periods: ['morning', 'afternoon', 'night'],
+                weatherSuitability: ['sun'],
+                coords: [-23.5620, -46.6706],
+                description: 'Rua charmosa com lojas conceito, cafés, sorveterias e arquitetura moderna.',
+                tip: 'A Estação Oscar Freire (Linha Amarela) deixa você no meio do passeio.'
+            },
+            {
+                id: 'morumbis',
+                name: 'Estádio do MorumBIS',
+                category: 'Esporte',
+                emoji: '🏟️',
+                neighborhood: 'Morumbi',
+                address: 'Praça Roberto Gomes Pedrosa, 1 – Morumbi, SP',
+                hours: 'Conforme calendário de jogos, shows e tours',
+                priceLevel: 'Ingressos variados',
+                minCost: 0, maxCost: 150,
+                periods: ['morning', 'afternoon', 'night'],
+                weatherSuitability: ['sun'],
+                coords: [-23.6001, -46.7201],
+                description: 'Um dos maiores e mais tradicionais estádios do país, palco de grandes eventos.',
+                tip: 'Desça na Estação São Paulo–Morumbi (Linha Amarela).'
+            },
+            {
+                id: 'neo-quimica-arena',
+                name: 'Neo Química Arena',
+                category: 'Esporte',
+                emoji: '⚫',
+                neighborhood: 'Itaquera',
+                address: 'Av. Miguel Ignácio Curi, 111 – Artur Alvim, SP',
+                hours: 'Conforme calendário de jogos e Casa do Povo',
+                priceLevel: 'Ingressos variados',
+                minCost: 0, maxCost: 150,
+                periods: ['morning', 'afternoon', 'night'],
+                weatherSuitability: ['sun'],
+                coords: [-23.5453, -46.4742],
+                description: 'Arena moderna na Zona Leste, palco da abertura da Copa de 2014.',
+                tip: 'Acesso direto pela Estação Corinthians-Itaquera.'
+            },
+            {
+                id: 'sesc-paulista',
+                name: 'Mirante Sesc Paulista',
+                category: 'Cultura',
+                emoji: '🌇',
+                neighborhood: 'Av. Paulista',
+                address: 'Av. Paulista, 119 – Bela Vista, São Paulo, SP',
+                hours: 'Ter a Sex 10h-21h30 • Sáb, Dom e Fer 10h-18h30',
+                priceLevel: 'Gratuito (agendamento online)',
+                minCost: 0, maxCost: 0,
+                periods: ['morning', 'afternoon', 'night'],
+                weatherSuitability: ['sun', 'rain'],
+                coords: [-23.5702, -46.6458],
+                description: 'Um dos mirantes mais disputados da cidade, no 17º andar com vista para a Paulista.',
+                tip: 'Agende o horário gratuito pelo app Credencial Sesc SP.'
+            },
+            {
+                id: 'museu-catavento',
+                name: 'Museu Catavento',
+                category: 'Cultura',
+                emoji: '🔬',
+                neighborhood: 'Parque Dom Pedro II',
+                address: 'Av. Mercúrio – Parque Dom Pedro II, São Paulo, SP',
+                hours: 'Ter a Dom 9h-17h',
+                priceLevel: 'Grátis às terças (pago demais dias)',
+                minCost: 0, maxCost: 18,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['rain'],
+                coords: [-23.5446, -46.6275],
+                description: 'Museu interativo de ciências e tecnologia instalado no histórico Palácio das Indústrias.',
+                tip: 'Imperdível para quem gosta de física, astronomia, biologia e experimentos práticos.'
+            },
+            {
+                id: 'edificio-copan',
+                name: 'Edifício Copan',
+                category: 'Cultura',
+                emoji: '🏢',
+                neighborhood: 'República',
+                address: 'Av. Ipiranga, 200 – República, São Paulo, SP',
+                hours: 'Galerias térreas em horário comercial',
+                priceLevel: 'Gratuito (passeio externo e galeria)',
+                minCost: 0, maxCost: 0,
+                periods: ['morning', 'afternoon', 'night'],
+                weatherSuitability: ['sun', 'rain'],
+                coords: [-23.5466, -46.6445],
+                description: 'Ícone arquitetônico em curvas projetado por Oscar Niemeyer, com cafés e livrarias no térreo.',
+                tip: 'Desça na Estação República e aproveite os restaurantes da galeria.'
+            },
+            {
+                id: 'mosteiro-sao-bento',
+                name: 'Mosteiro de São Bento',
+                category: 'Cultura',
+                emoji: '🔔',
+                neighborhood: 'Centro Histórico',
+                address: 'Largo de São Bento – Centro, São Paulo, SP',
+                hours: 'Diariamente (missas com canto gregoriano)',
+                priceLevel: 'Gratuito',
+                minCost: 0, maxCost: 0,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['rain'],
+                coords: [-23.5439, -46.6335],
+                description: 'Igreja histórica com arte sacra, padaria tradicional dos monges e canto gregoriano.',
+                tip: 'Os pães e bolos da padaria do mosteiro são muito famosos.'
+            },
+            {
+                id: 'edificio-martinelli',
+                name: 'Edifício Martinelli',
+                category: 'Cultura',
+                emoji: '🏙️',
+                neighborhood: 'Centro',
+                address: 'Rua São Bento, 405 – Centro, São Paulo, SP',
+                hours: 'Conforme agenda de visitas e eventos',
+                priceLevel: 'Variado / Gratuito em eventos',
+                minCost: 0, maxCost: 40,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['sun'],
+                coords: [-23.5453, -46.6345],
+                description: 'O primeiro arranha-céu da América Latina, com fachada cor-de-rosa e terraço histórico.',
+                tip: 'Fica bem próximo ao Farol Santander e à Estação São Bento.'
+            },
+            {
+                id: 'galeria-do-rock',
+                name: 'Galeria do Rock',
+                category: 'Passeio & Compras',
+                emoji: '🎸',
+                neighborhood: 'República',
+                address: 'Av. São João, 439 – República, São Paulo, SP',
+                hours: 'Seg a Sáb 10h-18h',
+                priceLevel: 'Gratuito (passeio)',
+                minCost: 0, maxCost: 0,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['rain'],
+                coords: [-23.5434, -46.6390],
+                description: 'Centro comercial clássico com discos de vinil, camisetas, skate, tatuagens e cultura urbana.',
+                tip: 'Cada andar tem um estilo musical e cultural diferente.'
+            },
+            {
+                id: 'mis-sp',
+                name: 'MIS — Museu da Imagem e do Som',
+                category: 'Cultura',
+                emoji: '🎬',
+                neighborhood: 'Jardim Europa',
+                address: 'Av. Europa, 158 – Jardim Europa, São Paulo, SP',
+                hours: 'Ter a Sex 10h-19h • Sáb 10h-20h • Dom 10h-18h',
+                priceLevel: 'Grátis às terças (exposições variadas)',
+                minCost: 0, maxCost: 30,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['rain'],
+                coords: [-23.5729, -46.6761],
+                description: 'Famoso pelas grandes exposições imersivas de cinema, música e fotografia.',
+                tip: 'Compre ingressos online com antecedência para mostras disputadas.'
+            },
+            {
+                id: 'ims-paulista',
+                name: 'IMS Paulista',
+                category: 'Cultura',
+                emoji: '📸',
+                neighborhood: 'Av. Paulista',
+                address: 'Av. Paulista, 2424 – Bela Vista, São Paulo, SP',
+                hours: 'Ter a Dom 10h-20h',
+                priceLevel: 'Gratuito',
+                minCost: 0, maxCost: 0,
+                periods: ['morning', 'afternoon', 'night'],
+                weatherSuitability: ['rain'],
+                coords: [-23.5553, -46.6620],
+                description: 'Instituto Moreira Salles com exposições de fotografia, cinema, livraria e terraço moderno.',
+                tip: 'Fica bem perto da Estação Paulista / Consolação.'
+            },
+            {
+                id: 'zoologico-sp',
+                name: 'Zoológico de São Paulo',
+                category: 'Parques',
+                emoji: '🦁',
+                neighborhood: 'Água Funda',
+                address: 'Av. Miguel Estefno, 4241 – Água Funda, SP',
+                hours: 'Diariamente, 9h às 17h',
+                priceLevel: 'Pago (a partir de R$ 40 meia / R$ 80 inteira)',
+                minCost: 40, maxCost: 80,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['sun'],
+                coords: [-23.6508, -46.6203],
+                description: 'O maior zoológico do Brasil, instalado em uma enorme área de Mata Atlântica preservada.',
+                tip: 'Vá de tênis confortável — o percurso é bem longo e arborizado.'
+            },
+            {
+                id: 'jardim-botanico',
+                name: 'Jardim Botânico de SP',
+                category: 'Parques',
+                emoji: '🌿',
+                neighborhood: 'Água Funda',
+                address: 'Av. Miguel Estefno, 3031 – Água Funda, SP',
+                hours: 'Ter a Dom 9h-17h',
+                priceLevel: 'A partir de R$ 15 a R$ 30',
+                minCost: 15, maxCost: 30,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['sun'],
+                coords: [-23.6406, -46.6267],
+                description: 'Estufas históricas, trilhas suspensas, lagos com vitórias-régias e muito verde.',
+                tip: 'Fica ao lado do Zoológico — dá para combinar os dois.'
+            },
+            {
+                id: 'aquario-sp',
+                name: 'Aquário de São Paulo',
+                category: 'Parques',
+                emoji: '🦈',
+                neighborhood: 'Ipiranga',
+                address: 'Rua Huet Bacelar, 407 – Ipiranga, São Paulo, SP',
+                hours: 'Diariamente, 9h às 17h',
+                priceLevel: 'Pago (consulte ingressos online)',
+                minCost: 60, maxCost: 120,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['rain'],
+                coords: [-23.5936, -46.6143],
+                description: 'O maior aquário temático da América Latina, com tanques oceânicos, tubarões e ursos polares.',
+                tip: 'Passeio totalmente coberto, ideal para dias de chuva.'
+            },
+            {
+                id: 'praca-por-do-sol',
+                name: 'Praça do Pôr do Sol',
+                category: 'Parques',
+                emoji: '🌅',
+                neighborhood: 'Alto de Pinheiros',
+                address: 'Praça Coronel Custódio Fernandes Pinheiro – Alto de Pinheiros, SP',
+                hours: '24h',
+                priceLevel: 'Gratuito',
+                minCost: 0, maxCost: 0,
+                periods: ['afternoon', 'night'],
+                weatherSuitability: ['sun'],
+                coords: [-23.5504, -46.7019],
+                description: 'Gramado no alto de Pinheiros famoso por oferecer uma das vistas mais bonitas do fim de tarde em SP.',
+                tip: 'Leve uma canga e chegue por volta das 17h.'
+            },
+            {
+                id: 'parque-independencia',
+                name: 'Parque da Independência',
+                category: 'Parques',
+                emoji: '🇧🇷',
+                neighborhood: 'Ipiranga',
+                address: 'Av. Nazaré – Ipiranga, São Paulo, SP',
+                hours: 'Diariamente, 5h às 20h',
+                priceLevel: 'Gratuito',
+                minCost: 0, maxCost: 0,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['sun'],
+                coords: [-23.5835, -46.6096],
+                description: 'Jardins clássicos, fontes, pista de skate e o monumento histórico em frente ao Museu do Ipiranga.',
+                tip: 'Excelente para caminhar e tirar fotos no fim da tarde.'
+            },
+            {
+                id: 'parque-aclimacao',
+                name: 'Parque da Aclimação',
+                category: 'Parques',
+                emoji: '🦆',
+                neighborhood: 'Aclimação',
+                address: 'Rua Muniz de Sousa, 1119 – Aclimação, São Paulo, SP',
+                hours: 'Diariamente, 5h às 20h',
+                priceLevel: 'Gratuito',
+                minCost: 0, maxCost: 0,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['sun'],
+                coords: [-23.5741, -46.6285],
+                description: 'Parque de bairro muito charmoso com lago, concha acústica e pista de corrida arborizada.',
+                tip: 'Mais tranquilo que o Ibirapuera nos fins de semana.'
+            },
+            {
+                id: 'bairro-bexiga',
+                name: 'Bixiga (Cantinas Italianas)',
+                category: 'Gastronomia',
+                emoji: '🍝',
+                neighborhood: 'Bela Vista',
+                address: 'Rua Treze de Maio – Bela Vista, São Paulo, SP',
+                hours: 'Almoço e jantar (conforme cada cantina)',
+                priceLevel: 'R$ 55 a R$ 130 por pessoa',
+                minCost: 55, maxCost: 130,
+                periods: ['afternoon', 'night'],
+                weatherSuitability: ['rain'],
+                coords: [-23.5586, -46.6461],
+                description: 'Bairro tradicional de imigração italiana com cantinas clássicas, teatros e feira de antiguidades.',
+                tip: 'Aos domingos acontece a tradicional feirinha na Praça Dom Orione.'
+            },
+            {
+                id: 'eataly-sp',
+                name: 'Eataly São Paulo',
+                category: 'Gastronomia',
+                emoji: '🍕',
+                neighborhood: 'Itaim Bibi',
+                address: 'Av. Pres. Juscelino Kubitschek, 1489 – Itaim Bibi, SP',
+                hours: 'Diariamente, 8h às 23h',
+                priceLevel: 'R$ 60 a R$ 150 por pessoa',
+                minCost: 60, maxCost: 150,
+                periods: ['morning', 'afternoon', 'night'],
+                weatherSuitability: ['rain'],
+                coords: [-23.5892, -46.6780],
+                description: 'Mercado gastronômico italiano com restaurantes de massas, pizzas, gelatos e empório.',
+                tip: 'Ótima opção para experimentar queijos, cafés e sobremesas italianas.'
+            },
+            {
+                id: 'jk-iguatemi',
+                name: 'Shopping JK Iguatemi',
+                category: 'Passeio & Compras',
+                emoji: '🛍️',
+                neighborhood: 'Vila Olímpia',
+                address: 'Av. Pres. Juscelino Kubitschek, 2041 – Vila Olímpia, SP',
+                hours: 'Seg a Sáb 10h-22h • Dom 14h-20h',
+                priceLevel: 'Gratuito (passeio)',
+                minCost: 0, maxCost: 0,
+                periods: ['afternoon', 'night'],
+                weatherSuitability: ['rain'],
+                coords: [-23.5912, -46.6897],
+                description: 'Shopping moderno e sofisticado com terraço panorâmico, lojas de grife e cinema.',
+                tip: 'O terraço no último andar tem uma vista linda da região da Faria Lima.'
+            },
+            {
+                id: 'pateo-do-collegio',
+                name: 'Pateo do Collegio',
+                category: 'Cultura',
+                emoji: '🏛️',
+                neighborhood: 'Centro Histórico',
+                address: 'Praça Páteo do Colégio, 2 – Centro, São Paulo, SP',
+                hours: 'Ter a Sáb 9h-16h45',
+                priceLevel: 'Grátis (pátio) / Ingresso simbólico no museu',
+                minCost: 0, maxCost: 16,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['sun', 'rain'],
+                coords: [-23.5482, -46.6331],
+                description: 'Local exato onde a cidade de São Paulo foi fundada em 1554, com igreja, museu e café.',
+                tip: 'Ótimo ponto para começar um roteiro a pé pelo Centro Histórico.'
+            },
+            {
+                id: 'solar-da-marquesa',
+                name: 'Solar da Marquesa de Santos',
+                category: 'Cultura',
+                emoji: '🏠',
+                neighborhood: 'Centro Histórico',
+                address: 'Rua Roberto Simonsen, 136 – Centro, São Paulo, SP',
+                hours: 'Ter a Dom 9h-17h',
+                priceLevel: 'Gratuito',
+                minCost: 0, maxCost: 0,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['rain'],
+                coords: [-23.5491, -46.6327],
+                description: 'Casarão do século XVIII preservado bem ao lado do Pateo do Collegio.',
+                tip: 'Integra o Museu da Cidade de São Paulo com entrada gratuita.'
+            },
+            {
+                id: 'centro-cultural-banco-do-brasil',
+                name: 'CCBB São Paulo',
+                category: 'Cultura',
+                emoji: '🎨',
+                neighborhood: 'Centro',
+                address: 'Rua Álvares Penteado, 112 – Centro, São Paulo, SP',
+                hours: 'Qua a Seg 9h-20h',
+                priceLevel: 'Gratuito (retirar ingresso online)',
+                minCost: 0, maxCost: 0,
+                periods: ['morning', 'afternoon', 'night'],
+                weatherSuitability: ['rain'],
+                coords: [-23.5477, -46.6347],
+                description: 'Prédio histórico de 1901 com grandes exposições de arte, cinema e teatro gratuitos.',
+                tip: 'Retire o ingresso gratuito pelo site oficial para evitar fila.'
+            },
+            {
+                id: 'biblioteca-mario-de-andrade',
+                name: 'Biblioteca Mário de Andrade',
+                category: 'Cultura',
+                emoji: '📖',
+                neighborhood: 'República',
+                address: 'Rua da Consolação, 94 – República, São Paulo, SP',
+                hours: 'Seg a Sex 9h-21h • Sáb e Dom 10h-19h',
+                priceLevel: 'Gratuito',
+                minCost: 0, maxCost: 0,
+                periods: ['morning', 'afternoon', 'night'],
+                weatherSuitability: ['rain'],
+                coords: [-23.5475, -46.6423],
+                description: 'Uma das maiores bibliotecas públicas do país, com arquitetura art déco e jardim interno.',
+                tip: 'Excelente lugar para estudar, ler ou descansar no meio do Centro.'
+            },
+            {
+                id: 'praca-da-republica',
+                name: 'Praça da República',
+                category: 'Passeio & Compras',
+                emoji: '🛍️',
+                neighborhood: 'República',
+                address: 'Praça da República – São Paulo, SP',
+                hours: '24h (feirinha aos domingos)',
+                priceLevel: 'Gratuito',
+                minCost: 0, maxCost: 0,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['sun'],
+                coords: [-23.5432, -46.6426],
+                description: 'Praça arborizada no coração da cidade, famosa pela feira de artesanato aos domingos.',
+                tip: 'Fica em cima da Estação República (Linhas Vermelha e Amarela).'
+            },
+            {
+                id: 'viaduto-do-cha',
+                name: 'Viaduto do Chá',
+                category: 'Cultura',
+                emoji: '🌉',
+                neighborhood: 'Centro',
+                address: 'Viaduto do Chá – Centro, São Paulo, SP',
+                hours: '24h',
+                priceLevel: 'Gratuito',
+                minCost: 0, maxCost: 0,
+                periods: ['morning', 'afternoon', 'night'],
+                weatherSuitability: ['sun'],
+                coords: [-23.5470, -46.6373],
+                description: 'O primeiro viaduto de SP, ligando o Centro Velho ao Novo com vista para o Vale do Anhangabaú.',
+                tip: 'Ótima passarela para fotos do Theatro Municipal e da Prefeitura.'
+            },
+            {
+                id: 'vale-do-anhangabau',
+                name: 'Vale do Anhangabaú',
+                category: 'Parques',
+                emoji: '🏙️',
+                neighborhood: 'Centro',
+                address: 'Vale do Anhangabaú – Centro, São Paulo, SP',
+                hours: '24h',
+                priceLevel: 'Gratuito',
+                minCost: 0, maxCost: 0,
+                periods: ['morning', 'afternoon', 'night'],
+                weatherSuitability: ['sun'],
+                coords: [-23.5466, -46.6368],
+                description: 'Espaço aberto revitalizado com fontes de água interativas, pista de skate e shows.',
+                tip: 'Nos dias quentes, as fontes d’água fazem sucesso com crianças e jovens.'
+            },
+            {
+                id: 'sala-sao-paulo',
+                name: 'Sala São Paulo',
+                category: 'Cultura',
+                emoji: '🎻',
+                neighborhood: 'Campos Elíseos',
+                address: 'Praça Júlio Prestes, 16 – Campos Elíseos, SP',
+                hours: 'Conforme concertos e visitas guiadas',
+                priceLevel: 'Grátis (matinais) ou ingressos',
+                minCost: 0, maxCost: 120,
+                periods: ['morning', 'afternoon', 'night'],
+                weatherSuitability: ['rain'],
+                coords: [-23.5338, -46.6396],
+                description: 'Casa de concertos de acústica premiada instalada na antiga Estação Júlio Prestes.',
+                tip: 'Os concertos matinais de domingo costumam ter ingressos gratuitos.'
+            },
+            {
+                id: 'memorial-america-latina',
+                name: 'Memorial da América Latina',
+                category: 'Cultura',
+                emoji: '✋',
+                neighborhood: 'Barra Funda',
+                address: 'Av. Mário de Andrade, 664 – Barra Funda, SP',
+                hours: 'Ter a Dom 10h-17h',
+                priceLevel: 'Gratuito',
+                minCost: 0, maxCost: 0,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['sun', 'rain'],
+                coords: [-23.5267, -46.6644],
+                description: 'Complexo projetado por Oscar Niemeyer famoso pela escultura da Mão e festivais gastronômicos.',
+                tip: 'Desça na Estação Palmeiras-Barra Funda, bem ao lado.'
+            },
+            {
+                id: 'museu-afro-brasil',
+                name: 'Museu Afro Brasil',
+                category: 'Cultura',
+                emoji: '🏺',
+                neighborhood: 'Parque Ibirapuera',
+                address: 'Av. Pedro Álvares Cabral, Portão 10 – Ibirapuera, SP',
+                hours: 'Ter a Dom 10h-17h',
+                priceLevel: 'Grátis às quartas (pago demais dias)',
+                minCost: 0, maxCost: 15,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['rain'],
+                coords: [-23.5844, -46.6594],
+                description: 'Um dos mais ricos acervos sobre história, arte e cultura africana e afro-brasileira.',
+                tip: 'Fica dentro do Parque Ibirapuera, próximo ao Portão 10.'
+            },
+            {
+                id: 'mam-sp',
+                name: 'MAM — Museu de Arte Moderna',
+                category: 'Cultura',
+                emoji: '🎨',
+                neighborhood: 'Parque Ibirapuera',
+                address: 'Av. Pedro Álvares Cabral, Portão 3 – Ibirapuera, SP',
+                hours: 'Ter a Dom 10h-18h',
+                priceLevel: 'Grátis aos domingos (pago demais dias)',
+                minCost: 0, maxCost: 30,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['rain'],
+                coords: [-23.5880, -46.6552],
+                description: 'Exposições contemporâneas e jardim de esculturas integrado ao Parque Ibirapuera.',
+                tip: 'O jardim de esculturas externo é gratuito todos os dias.'
+            },
+            {
+                id: 'oca-ibirapuera',
+                name: 'Oca do Ibirapuera',
+                category: 'Cultura',
+                emoji: '⚪',
+                neighborhood: 'Parque Ibirapuera',
+                address: 'Av. Pedro Álvares Cabral, Portão 3 – Ibirapuera, SP',
+                hours: 'Conforme exposições em cartaz',
+                priceLevel: 'Gratuito ou pago conforme mostra',
+                minCost: 0, maxCost: 50,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['rain'],
+                coords: [-23.5867, -46.6562],
+                description: 'Pavilhão em formato de disco voador criado por Oscar Niemeyer para grandes mostras.',
+                tip: 'Vale fotografar a fachada curva mesmo quando não há exposição.'
+            },
+            {
+                id: 'planetario-ibirapuera',
+                name: 'Planetário do Ibirapuera',
+                category: 'Cultura',
+                emoji: '🪐',
+                neighborhood: 'Parque Ibirapuera',
+                address: 'Av. Pedro Álvares Cabral, Portão 10 – Ibirapuera, SP',
+                hours: 'Conforme sessões agendadas',
+                priceLevel: 'A partir de R$ 20 a R$ 40',
+                minCost: 20, maxCost: 40,
+                periods: ['afternoon', 'night'],
+                weatherSuitability: ['rain'],
+                coords: [-23.5842, -46.6611],
+                description: 'O primeiro planetário do Brasil, com sessões imersivas de astronomia e estrelas.',
+                tip: 'Compre o ingresso online com antecedência para fins de semana.'
+            },
+            {
+                id: 'museu-da-casa-brasileira',
+                name: 'Museu da Casa Brasileira (Solar Fábio Prado)',
+                category: 'Cultura',
+                emoji: '🏡',
+                neighborhood: 'Jardim Paulistano',
+                address: 'Av. Brig. Faria Lima, 2705 – Jardim Paulistano, SP',
+                hours: 'Conforme programação e jardim aberto',
+                priceLevel: 'Gratuito (jardim) / Exposições variadas',
+                minCost: 0, maxCost: 20,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['sun', 'rain'],
+                coords: [-23.5754, -46.6873],
+                description: 'Casarão neoclássico com um jardim muito tranquilo no meio da agitada Faria Lima.',
+                tip: 'Bom ponto de pausa para café e caminhada perto do Shopping Iguatemi.'
+            },
+            {
+                id: 'itau-cultural',
+                name: 'Itaú Cultural',
+                category: 'Cultura',
+                emoji: '🎭',
+                neighborhood: 'Av. Paulista',
+                address: 'Av. Paulista, 149 – Bela Vista, São Paulo, SP',
+                hours: 'Ter a Sáb 11h-20h • Dom e Fer 11h-19h',
+                priceLevel: 'Gratuito',
+                minCost: 0, maxCost: 0,
+                periods: ['morning', 'afternoon', 'night'],
+                weatherSuitability: ['rain'],
+                coords: [-23.5698, -46.6459],
+                description: 'Centro cultural na Paulista com exposições gratuitas, shows, teatro e espaço Brasiliana.',
+                tip: 'Fica bem ao lado do Sesc Paulista e da Japan House.'
+            },
+            {
+                id: 'casa-das-rosas',
+                name: 'Casa das Rosas',
+                category: 'Cultura',
+                emoji: '🌹',
+                neighborhood: 'Av. Paulista',
+                address: 'Av. Paulista, 37 – Bela Vista, São Paulo, SP',
+                hours: 'Ter a Dom 10h-17h30',
+                priceLevel: 'Gratuito',
+                minCost: 0, maxCost: 0,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['sun', 'rain'],
+                coords: [-23.5709, -46.6442],
+                description: 'Último casarão da antiga Avenida Paulista em estilo clássico francês, cercado de rosas.',
+                tip: 'Perfeito para fotos e para tomar um café no jardim.'
+            },
+            {
+                id: 'sesc-24-de-maio',
+                name: 'Sesc 24 de Maio',
+                category: 'Cultura',
+                emoji: '🏊',
+                neighborhood: 'República',
+                address: 'Rua 24 de Maio, 109 – República, São Paulo, SP',
+                hours: 'Ter a Sáb 9h-21h • Dom e Fer 9h-18h',
+                priceLevel: 'Gratuito (piscina para credenciados)',
+                minCost: 0, maxCost: 0,
+                periods: ['morning', 'afternoon', 'night'],
+                weatherSuitability: ['sun', 'rain'],
+                coords: [-23.5446, -46.6401],
+                description: 'Projeto premiado de Paulo Mendes da Rocha com jardim vertical, café e exposições.',
+                tip: 'Suba até os andares superiores para ver o Centro de outro ângulo.'
+            },
+            {
+                id: 'sesc-pompeia',
+                name: 'Sesc Pompeia',
+                category: 'Cultura',
+                emoji: '🧱',
+                neighborhood: 'Pompeia',
+                address: 'Rua Clélia, 93 – Água Branca, São Paulo, SP',
+                hours: 'Ter a Sáb 10h-22h • Dom e Fer 10h-19h',
+                priceLevel: 'Gratuito (shows pagos à parte)',
+                minCost: 0, maxCost: 40,
+                periods: ['morning', 'afternoon', 'night'],
+                weatherSuitability: ['sun', 'rain'],
+                coords: [-23.5260, -46.6820],
+                description: 'Antiga fábrica transformada por Lina Bo Bardi em centro cultural ícone da arquitetura.',
+                tip: 'A área de convivência interna é ótima para descansar e comer bem barato.'
+            },
+            {
+                id: 'ccsp-vergueiro',
+                name: 'Centro Cultural São Paulo (CCSP)',
+                category: 'Cultura',
+                emoji: '📚',
+                neighborhood: 'Vergueiro',
+                address: 'Rua Vergueiro, 1000 – Paraíso, São Paulo, SP',
+                hours: 'Ter a Sex 10h-20h • Sáb e Dom 10h-18h',
+                priceLevel: 'Gratuito',
+                minCost: 0, maxCost: 0,
+                periods: ['morning', 'afternoon', 'night'],
+                weatherSuitability: ['rain'],
+                coords: [-23.5714, -46.6398],
+                description: 'Ponto de encontro de estudantes, dançarinos de rua, bibliotecas e exposições.',
+                tip: 'O jardim suspenso no topo tem vista agradável e acesso direto do Metrô Vergueiro.'
+            },
+            {
+                id: 'parque-trianon',
+                name: 'Parque Trianon',
+                category: 'Parques',
+                emoji: '🌲',
+                neighborhood: 'Av. Paulista',
+                address: 'Rua Peixoto Gomide, 949 – Cerqueira César, SP',
+                hours: 'Diariamente, 6h às 18h',
+                priceLevel: 'Gratuito',
+                minCost: 0, maxCost: 0,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['sun'],
+                coords: [-23.5620, -46.6573],
+                description: 'Um pedaço de Mata Atlântica preservada bem em frente ao MASP na Avenida Paulista.',
+                tip: 'Ótimo refúgio de sombra nos dias mais quentes.'
+            },
+            {
+                id: 'parque-da-juventude',
+                name: 'Parque da Juventude',
+                category: 'Parques',
+                emoji: '🛹',
+                neighborhood: 'Santana',
+                address: 'Av. Cruzeiro do Sul, 2630 – Carandiru, SP',
+                hours: 'Diariamente, 6h às 19h',
+                priceLevel: 'Gratuito',
+                minCost: 0, maxCost: 0,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['sun'],
+                coords: [-23.5094, -46.6250],
+                description: 'Grande parque na Zona Norte com quadras, pista de skate e a Biblioteca de São Paulo.',
+                tip: 'Acesso muito fácil pela Estação Carandiru (Linha Azul).'
+            },
+            {
+                id: 'parque-burle-marx',
+                name: 'Parque Burle Marx',
+                category: 'Parques',
+                emoji: '🌴',
+                neighborhood: 'Vila Andrade',
+                address: 'Av. Dona Helena Pereira de Moraes, 200 – Vila Andrade, SP',
+                hours: 'Diariamente, 7h às 19h',
+                priceLevel: 'Gratuito',
+                minCost: 0, maxCost: 0,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['sun'],
+                coords: [-23.6331, -46.7219],
+                description: 'Jardins geométricos projetados por Burle Marx, trilhas e bosque muito bem cuidado.',
+                tip: 'Excelente opção para piquenique e fotos em família.'
+            },
+            {
+                id: 'horto-florestal',
+                name: 'Horto Florestal (Parque Alberto Löfgren)',
+                category: 'Parques',
+                emoji: '🍃',
+                neighborhood: 'Zona Norte',
+                address: 'Rua do Horto, 931 – Horto Florestal, SP',
+                hours: 'Diariamente, 5h30 às 18h',
+                priceLevel: 'Gratuito',
+                minCost: 0, maxCost: 0,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['sun'],
+                coords: [-23.4586, -46.6345],
+                description: 'Lagos, trilhas, árvores centenárias e macacos-prego aos pés da Serra da Cantareira.',
+                tip: 'Leve água e chegue cedo nos fins de semana para aproveitar o frescor.'
+            },
+            {
+                id: 'pedra-grande',
+                name: 'Pedra Grande (Serra da Cantareira)',
+                category: 'Parques',
+                emoji: '⛰️',
+                neighborhood: 'Serra da Cantareira',
+                address: 'Rua do Horto, 1799 – Horto Florestal, SP',
+                hours: 'Qua a Dom 8h-17h',
+                priceLevel: 'A partir de R$ 25 a R$ 50',
+                minCost: 25, maxCost: 50,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['sun'],
+                coords: [-23.4472, -46.6348],
+                description: 'Trilha ecológica que leva a uma rocha gigante com vista panorâmica de toda São Paulo.',
+                tip: 'Vá de tênis de trilha e leve protetor solar e lanche.'
+            },
+            {
+                id: 'parque-do-carmo',
+                name: 'Parque do Carmo',
+                category: 'Parques',
+                emoji: '🌸',
+                neighborhood: 'Itaquera',
+                address: 'Av. Afonso de Sampaio e Sousa, 951 – Itaquera, SP',
+                hours: 'Diariamente, 5h30 às 20h',
+                priceLevel: 'Gratuito',
+                minCost: 0, maxCost: 0,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['sun'],
+                coords: [-23.5718, -46.4697],
+                description: 'Um dos maiores parques da cidade, famoso pelo bosque de cerejeiras que floresce em agosto.',
+                tip: 'Também abriga o Planetário do Carmo.'
+            },
+            {
+                id: 'pico-do-jaragua',
+                name: 'Pico do Jaraguá',
+                category: 'Parques',
+                emoji: '🏔️',
+                neighborhood: 'Jaraguá',
+                address: 'Rua Antônio Cardoso Nogueira, 539 – Vila Chica Luísa, SP',
+                hours: 'Diariamente, 7h às 17h',
+                priceLevel: 'Gratuito',
+                minCost: 0, maxCost: 0,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['sun'],
+                coords: [-23.4573, -46.7652],
+                description: 'O ponto mais alto da cidade de São Paulo (1.135m), com trilhas e vista espetacular.',
+                tip: 'Dá para subir tanto pela estrada asfaltada quanto pela Trilha do Pai Zé.'
+            },
+            {
+                id: 'parque-ecologico-tiete',
+                name: 'Parque Ecológico do Tietê',
+                category: 'Parques',
+                emoji: '🚣',
+                neighborhood: 'Cangaíba',
+                address: 'Av. Dr. Assis Ribeiro, 3000 – Cangaíba, SP',
+                hours: 'Diariamente, 6h às 17h',
+                priceLevel: 'Gratuito',
+                minCost: 0, maxCost: 0,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['sun'],
+                coords: [-23.4932, -46.5204],
+                description: 'Enorme área verde com ciclovia de 14 km, campos, quiosques e centro de educação ambiental.',
+                tip: 'Ótimo para andar de bicicleta e fazer piqueniques em grupo.'
+            },
+            {
+                id: 'vila-madalena-bares',
+                name: 'Vila Madalena (Bares & Vida Noturna)',
+                category: 'Gastronomia',
+                emoji: '🍹',
+                neighborhood: 'Vila Madalena',
+                address: 'Rua Aspicuelta / Rua Mourato Coelho – Vila Madalena, SP',
+                hours: 'Tarde e noite (movimento maior sex a dom)',
+                priceLevel: 'R$ 50 a R$ 130 por pessoa',
+                minCost: 50, maxCost: 130,
+                periods: ['afternoon', 'night'],
+                weatherSuitability: ['sun', 'rain'],
+                coords: [-23.5562, -46.6911],
+                description: 'O bairro boêmio mais famoso de SP, repleto de bares, cafés, galerias e música ao vivo.',
+                tip: 'Fica bem perto do Beco do Batman e da Estação Fradique Coutinho.'
+            },
+            {
+                id: 'baixa-augusta',
+                name: 'Rua Augusta',
+                category: 'Passeio & Compras',
+                emoji: '🌃',
+                neighborhood: 'Consolação',
+                address: 'Rua Augusta – Consolação, São Paulo, SP',
+                hours: 'Comércio diurno e vida noturna intensa',
+                priceLevel: 'Gratuito (passeio)',
+                minCost: 0, maxCost: 0,
+                periods: ['afternoon', 'night'],
+                weatherSuitability: ['sun', 'rain'],
+                coords: [-23.5559, -46.6579],
+                description: 'Eixo cultural alternativo com galerias, lanchonetes, cinemas de rua e brechós.',
+                tip: 'O trecho entre a Paulista e o Centro concentra os cafés e lojas independentes.'
+            },
+            {
+                id: 'feirinha-benedito-calixto',
+                name: 'Feira da Benedito Calixto',
+                category: 'Passeio & Compras',
+                emoji: '🏺',
+                neighborhood: 'Pinheiros',
+                address: 'Praça Benedito Calixto – Pinheiros, São Paulo, SP',
+                hours: 'Sábados, 9h às 19h',
+                priceLevel: 'Gratuito (passeio)',
+                minCost: 0, maxCost: 0,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['sun'],
+                coords: [-23.5588, -46.6798],
+                description: 'Tradicional feira de antiguidades, discos, artesanato e comida típica aos sábados.',
+                tip: 'Aproveite o chorinho ao vivo na praça e os restaurantes ao redor.'
+            },
+            {
+                id: 'mercado-pinheiros',
+                name: 'Mercado Municipal de Pinheiros',
+                category: 'Gastronomia',
+                emoji: '🌮',
+                neighborhood: 'Pinheiros',
+                address: 'Rua Pedro Cristi, 89 – Pinheiros, São Paulo, SP',
+                hours: 'Seg a Sáb 8h-18h',
+                priceLevel: 'R$ 30 a R$ 85 por pessoa',
+                minCost: 30, maxCost: 85,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['rain'],
+                coords: [-23.5663, -46.6976],
+                description: 'Versão moderna e descolada do Mercadão, famosa pelas bancas gastronômicas premiadas.',
+                tip: 'Fica bem próximo à Estação Faria Lima (Linha Amarela).'
+            },
+            {
+                id: 'shopping-iguatemi',
+                name: 'Shopping Iguatemi São Paulo',
+                category: 'Passeio & Compras',
+                emoji: '💎',
+                neighborhood: 'Jardim Paulistano',
+                address: 'Av. Brig. Faria Lima, 2232 – Jardim Paulistano, SP',
+                hours: 'Seg a Sáb 10h-22h • Dom 14h-20h',
+                priceLevel: 'Gratuito (passeio)',
+                minCost: 0, maxCost: 0,
+                periods: ['morning', 'afternoon', 'night'],
+                weatherSuitability: ['rain'],
+                coords: [-23.5772, -46.6878],
+                description: 'O primeiro shopping center do Brasil, referência em arquitetura, jardins e restaurantes.',
+                tip: 'Vale conhecer a livraria e o terraço interno.'
+            }
+        ];
+
+        const itineraries = [
+            {
+                id: 'sp-classico',
+                title: '1 Dia Clássico',
+                tag: 'Primeira vez',
+                duration: '6–8h',
+                description: 'Paulista, arte, parque e gastronomia em sequência lógica.',
+                placeIds: ['avenida-paulista', 'masp', 'parque-ibirapuera', 'bairro-liberdade']
+            },
+            {
+                id: 'sp-centro',
+                title: 'Centro & Vistas',
+                tag: 'História',
+                duration: '4–6h',
+                description: 'Arquitetura, mirante no topo e o tradicional Mercadão.',
+                placeIds: ['pinacoteca', 'farol-santander', 'mercado-municipal', 'rua-25-de-marco']
+            }
+        ];
+
+        const eventsData = [
+            { title: 'Paulista Aberta', period: 'Domingos', location: 'Av. Paulista', info: 'Avenida fechada para carros com música, feiras e lazer.' },
+            { title: 'Feirinha da Liberdade', period: 'Sáb & Dom', location: 'Liberdade', info: 'Comida oriental de rua, artesanato e cultura típica.' },
+            { title: 'Virada Cultural', period: 'Maio', location: 'Toda SP', info: '24h de shows, teatro e atrações gratuitas pela cidade.' },
+            { title: 'Aniversário de SP', period: '25 Jan', location: 'Toda SP', info: 'Programação especial em museus, parques e praças.' }
+        ];
+
+        const categories = ['Todos', 'Parques', 'Cultura', 'Gastronomia', 'Passeio & Compras', 'Esporte'];
+
+        let state = {
+            activeTab: 'explore',
+            selectedCategory: 'Todos',
+            quickFilter: 'all',
+            periodFilter: 'all',
+            favorites: JSON.parse(localStorage.getItem('spgo_favs') || '[]'),
+            visited: JSON.parse(localStorage.getItem('spgo_visited') || '[]'),
+            notes: localStorage.getItem('spgo_notes') || '',
+            checklist: JSON.parse(localStorage.getItem('spgo_checklist') || 'null') || [
+                { id: 1, text: 'Separar Bilhete Único / cartão', done: false },
+                { id: 2, text: 'Levar guarda-chuva compacto', done: false }
+            ],
+            darkMode: localStorage.getItem('spgo_dark') === 'true',
+            mapStyle: 'satellite',
+            selectedMapPlaceId: 'avenida-paulista'
+        };
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-text').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            clearTimeout(window._t);
+            window._t = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2200);
+        }
+
+        function toggleTheme() {
+            state.darkMode = !state.darkMode;
+            localStorage.setItem('spgo_dark', state.darkMode);
+            applyTheme();
+        }
+
+        function applyTheme() {
+            document.documentElement.classList.toggle('dark', state.darkMode);
+            const iconName = state.darkMode ? 'sun' : 'moon';
+            const i1 = document.getElementById('theme-icon');
+            const i2 = document.getElementById('theme-icon-mob');
+            const lbl = document.getElementById('theme-label');
+            if (i1) i1.setAttribute('data-lucide', iconName);
+            if (i2) i2.setAttribute('data-lucide', iconName);
+            if (lbl) lbl.textContent = state.darkMode ? 'Modo Claro' : 'Modo Escuro';
+            lucide.createIcons();
+        }
+
+        function switchTab(tab) {
+            state.activeTab = tab;
+            ['explore', 'map', 'itineraries', 'events', 'saved', 'info'].forEach(t => {
+                document.getElementById(`tab-${t}`)?.classList.toggle('hidden', t !== tab);
+
+                const desk = document.getElementById(`nav-desk-${t}`);
+                if (desk) {
+                    const isSaved = t === 'saved';
+                    const base = isSaved ? 'w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition cursor-pointer' : 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition cursor-pointer';
+                    desk.className = t === tab ? `${base} bg-accent text-white` : `${base} text-zinc-400 hover:text-white hover:bg-zinc-900`;
+                }
+
+                const mob = document.getElementById(`nav-mob-${t}`);
+                if (mob) {
+                    mob.className = `py-3 flex flex-col items-center gap-1 relative cursor-pointer ${t === tab ? 'text-accent' : 'text-zinc-400'}`;
+                }
+            });
+            if (tab === 'map') renderMapView();
+            if (tab === 'saved') renderSavedTab();
+            lucide.createIcons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderCategoryFilters() {
+            document.getElementById('category-filters').innerHTML = categories.map(cat => `
+                <button onclick="selectCategory('${cat}')" class="px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition cursor-pointer ${
+                    state.selectedCategory === cat
+                        ? 'bg-accent text-white'
+                        : 'bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400'
+                }">${cat}</button>
+            `).join('');
+        }
+
+        function selectCategory(cat) {
+            state.selectedCategory = cat;
+            renderCategoryFilters();
+            renderExplore();
+        }
+
+        function setQuickFilter(f) {
+            state.quickFilter = f;
+            ['all', 'free', 'sun', 'rain'].forEach(k => {
+                const btn = document.getElementById(`qf-${k}`);
+                if (!btn) return;
+                btn.className = f === k
+                    ? 'px-3.5 py-1.5 rounded-full font-bold bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 transition cursor-pointer'
+                    : 'px-3 py-1.5 rounded-full font-semibold text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition cursor-pointer';
+            });
+            renderExplore();
+        }
+
+        function setPeriodFilter(p) {
+            state.periodFilter = p;
+            ['all', 'morning', 'afternoon', 'night'].forEach(k => {
+                const btn = document.getElementById(`pf-${k}`);
+                if (!btn) return;
+                btn.className = p === k
+                    ? 'px-2.5 py-1 rounded-full font-bold bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 cursor-pointer'
+                    : 'px-2.5 py-1 rounded-full font-semibold text-zinc-500 hover:text-zinc-900 dark:hover:text-white cursor-pointer';
+            });
+            renderExplore();
+        }
+
+        function clearSearch() {
+            document.getElementById('search-input').value = '';
+            renderExplore();
+        }
+
+        function renderExplore() {
+            const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+            document.getElementById('clear-search-btn')?.classList.toggle('hidden', !q);
+
+            const filtered = places.filter(p => {
+                const mCat = state.selectedCategory === 'Todos' || p.category === state.selectedCategory;
+                const mQ = !q || [p.name, p.category, p.neighborhood, p.description].some(v => v.toLowerCase().includes(q));
+                const mQuick = state.quickFilter === 'all' || (state.quickFilter === 'free' ? p.maxCost === 0 : p.weatherSuitability.includes(state.quickFilter));
+                const mPer = state.periodFilter === 'all' || p.periods.includes(state.periodFilter);
+                return mCat && mQ && mQuick && mPer;
+            });
+
+            document.getElementById('results-count').textContent = `${filtered.length} ${filtered.length === 1 ? 'local' : 'locais'}`;
+
+            const grid = document.getElementById('places-grid');
+            if (!filtered.length) {
+                grid.innerHTML = `<div class="col-span-full py-12 text-center text-sm text-zinc-500">Nenhum local encontrado.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(p => {
+                const fav = state.favorites.includes(p.id);
+                const vis = state.visited.includes(p.id);
+                return `
+                    <article onclick="openPlaceModal('${p.id}')" class="group bg-white dark:bg-zinc-900 rounded-[1.75rem] p-5 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-900 dark:hover:border-accent transition flex flex-col justify-between gap-5 cursor-pointer">
+                        <div class="space-y-3">
+                            <div class="flex items-start justify-between gap-3">
+                                <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">${p.category}</span>
+                                <button onclick="event.stopPropagation(); toggleFavorite('${p.id}')" class="p-1.5 rounded-full cursor-pointer ${fav ? 'text-accent' : 'text-zinc-300 hover:text-accent'}">
+                                    <i data-lucide="bookmark" class="w-4 h-4 ${fav ? 'fill-current' : ''}"></i>
+                                </button>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="text-3xl">${p.emoji}</span>
+                                <div>
+                                    <h3 class="font-display text-lg font-bold leading-snug group-hover:text-accent transition">${p.name}</h3>
+                                    <p class="text-xs text-zinc-500">${p.neighborhood}</p>
+                                </div>
+                            </div>
+                            <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed line-clamp-2">${p.description}</p>
+                        </div>
+                        <div class="pt-3 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between text-xs">
+                            <span class="font-bold text-zinc-900 dark:text-zinc-100">${p.priceLevel}</span>
+                            ${vis ? '<span class="text-emerald-600 dark:text-emerald-400 font-bold">✓ Visitado</span>' : '<span class="text-zinc-400 group-hover:text-accent font-semibold">Abrir →</span>'}
+                        </div>
+                    </article>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function openPlaceModal(id) {
+            const p = places.find(x => x.id === id);
+            if (!p) return;
+            const fav = state.favorites.includes(p.id);
+            const vis = state.visited.includes(p.id);
+            const [lat, lng] = p.coords;
+
+            document.getElementById('place-modal-content').innerHTML = `
+                <div class="space-y-5">
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-widest text-accent">${p.category} • ${p.neighborhood}</span>
+                            <h3 class="font-display text-2xl font-bold mt-1">${p.emoji} ${p.name}</h3>
+                        </div>
+                        <button onclick="closeModal()" class="p-2 rounded-full bg-zinc-100 dark:bg-zinc-800 cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+                    </div>
+                    <p class="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">${p.description}</p>
+                    <div class="bg-cream dark:bg-zinc-950 rounded-2xl p-4 space-y-1.5 text-xs border border-zinc-200 dark:border-zinc-800">
+                        <div><strong>Endereço:</strong> ${p.address}</div>
+                        <div><strong>Horário:</strong> ${p.hours}</div>
+                        <div><strong>Custo:</strong> ${p.priceLevel}</div>
+                    </div>
+                    <p class="text-xs text-zinc-500 dark:text-zinc-400">💡 ${p.tip}</p>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button onclick="toggleFavorite('${p.id}'); openPlaceModal('${p.id}')" class="py-2.5 rounded-full text-xs font-bold cursor-pointer ${fav ? 'bg-accent text-white' : 'bg-zinc-100 dark:bg-zinc-800'}">${fav ? 'Salvo' : 'Salvar'}</button>
+                        <button onclick="toggleVisited('${p.id}'); openPlaceModal('${p.id}')" class="py-2.5 rounded-full text-xs font-bold cursor-pointer ${vis ? 'bg-emerald-600 text-white' : 'bg-zinc-100 dark:bg-zinc-800'}">${vis ? 'Visitado' : 'Marcar visitado'}</button>
+                        <button onclick="focusPlaceInMap('${p.id}'); closeModal()" class="py-2.5 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-bold cursor-pointer">Ver no Satélite</button>
+                        <a href="https://waze.com/ul?ll=${lat},${lng}&navigate=yes" target="_blank" rel="noopener noreferrer" class="py-2.5 rounded-full bg-sky-500 text-white text-xs font-bold text-center">Waze ↗</a>
+                    </div>
+                </div>
+            `;
+            document.getElementById('place-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeModal() { document.getElementById('place-modal').classList.add('hidden'); }
+
+        function toggleFavorite(id) {
+            const idx = state.favorites.indexOf(id);
+            idx >= 0 ? state.favorites.splice(idx, 1) : state.favorites.push(id);
+            localStorage.setItem('spgo_favs', JSON.stringify(state.favorites));
+            updateBadges();
+            renderExplore();
+            if (state.activeTab === 'saved') renderSavedTab();
+            showToast(idx >= 0 ? 'Removido' : 'Salvo no roteiro');
+        }
+
+        function toggleVisited(id) {
+            const idx = state.visited.indexOf(id);
+            idx >= 0 ? state.visited.splice(idx, 1) : state.visited.push(id);
+            localStorage.setItem('spgo_visited', JSON.stringify(state.visited));
+            renderExplore();
+            if (state.activeTab === 'saved') renderSavedTab();
+        }
+
+        function clearFavorites() {
+            state.favorites = [];
+            localStorage.setItem('spgo_favs', '[]');
+            updateBadges();
+            renderExplore();
+            renderSavedTab();
+            showToast('Lista limpa');
+        }
+
+        function updateBadges() {
+            const c = state.favorites.length;
+            document.getElementById('desk-saved-badge').textContent = c;
+            const mb = document.getElementById('mob-saved-badge');
+            mb.textContent = c;
+            mb.classList.toggle('hidden', c === 0);
+        }
+
+        function setMapStyle(style) {
+            state.mapStyle = style;
+            document.getElementById('btn-map-satellite').className = style === 'satellite'
+                ? 'px-4 py-2 rounded-full text-xs font-bold bg-accent text-white cursor-pointer flex items-center gap-1.5'
+                : 'px-4 py-2 rounded-full text-xs font-semibold bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 cursor-pointer flex items-center gap-1.5';
+            document.getElementById('btn-map-roadmap').className = style === 'roadmap'
+                ? 'px-4 py-2 rounded-full text-xs font-bold bg-accent text-white cursor-pointer'
+                : 'px-4 py-2 rounded-full text-xs font-semibold bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 cursor-pointer';
+            renderMapView();
+        }
+
+        function focusPlaceInMap(id) {
+            state.selectedMapPlaceId = id;
+            state.mapStyle = 'satellite';
+            switchTab('map');
+        }
+
+        function locateUserApproximate() {
+            if (!navigator.geolocation) return showToast('Sem suporte a GPS');
+            navigator.geolocation.getCurrentPosition(pos => {
+                const t = state.mapStyle === 'satellite' ? 'k' : 'm';
+                document.getElementById('google-maps-iframe').src = `https://maps.google.com/maps?q=${pos.coords.latitude},${pos.coords.longitude}&z=16&t=${t}&output=embed`;
+                document.getElementById('user-location-label').textContent = `Você: ${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`;
+                showToast('Posição atualizada');
+            }, () => showToast('Permissão de GPS negada'));
+        }
+
+        function renderMapView() {
+            const q = (document.getElementById('map-search-input')?.value || '').trim().toLowerCase();
+            const cat = document.getElementById('map-category-select')?.value || 'Todos';
+            const filtered = places.filter(p => (cat === 'Todos' || p.category === cat) && (!q || p.name.toLowerCase().includes(q) || p.neighborhood.toLowerCase().includes(q)));
+
+            document.getElementById('map-places-chips').innerHTML = filtered.map(p => `
+                <button onclick="state.selectedMapPlaceId='${p.id}'; renderMapView()" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap cursor-pointer ${
+                    p.id === state.selectedMapPlaceId ? 'bg-zinc-900 text-white dark:bg-accent' : 'bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800'
+                }">${p.emoji} ${p.name}</button>
+            `).join('');
+
+            const sel = places.find(p => p.id === state.selectedMapPlaceId) || filtered[0] || places[0];
+            if (!sel) return;
+            const t = state.mapStyle === 'satellite' ? 'k' : 'm';
+            document.getElementById('google-maps-iframe').src = `https://maps.google.com/maps?q=${encodeURIComponent(sel.name + ', Sao Paulo, SP')}&z=16&t=${t}&output=embed`;
+            document.getElementById('external-gmaps-link').href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(sel.address)}`;
+            document.getElementById('external-waze-link').href = `https://waze.com/ul?ll=${sel.coords[0]},${sel.coords[1]}&navigate=yes`;
+            document.getElementById('map-selected-card').innerHTML = `
+                <span class="text-[10px] font-bold uppercase tracking-widest text-accent">${sel.category}</span>
+                <h4 class="font-display text-base font-bold mt-0.5">${sel.emoji} ${sel.name}</h4>
+                <p class="text-xs text-zinc-300 mt-1">${sel.address}</p>
+                <button onclick="openPlaceModal('${sel.id}')" class="mt-3 text-xs font-bold text-white underline cursor-pointer">Ver detalhes</button>
+            `;
+        }
+
+        function renderItineraries() {
+            document.getElementById('itineraries-list').innerHTML = itineraries.map(it => {
+                const items = it.placeIds.map(id => places.find(p => p.id === id)).filter(Boolean);
+                return `
+                    <div class="bg-white dark:bg-zinc-900 rounded-[2rem] p-7 border border-zinc-200 dark:border-zinc-800 flex flex-col justify-between gap-6">
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between text-xs font-bold">
+                                <span class="text-accent uppercase tracking-widest">${it.tag}</span>
+                                <span class="text-zinc-400">${it.duration}</span>
+                            </div>
+                            <h3 class="font-display text-2xl font-bold">${it.title}</h3>
+                            <p class="text-sm text-zinc-500 dark:text-zinc-400">${it.description}</p>
+                            <div class="space-y-2 pt-2">
+                                ${items.map((p, i) => `
+                                    <div onclick="openPlaceModal('${p.id}')" class="flex items-center justify-between py-2 border-b border-zinc-100 dark:border-zinc-800 text-sm cursor-pointer hover:text-accent">
+                                        <span class="font-semibold"><span class="text-zinc-400 mr-2">0${i + 1}</span>${p.emoji} ${p.name}</span>
+                                        <span class="text-xs text-zinc-400">${p.neighborhood}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        <button onclick="addItineraryToSaved('${it.id}')" class="w-full py-3 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-bold cursor-pointer hover:bg-accent hover:text-white transition">
+                            Adicionar ao Meu Roteiro
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addItineraryToSaved(id) {
+            const it = itineraries.find(x => x.id === id);
+            if (!it) return;
+            it.placeIds.forEach(pid => { if (!state.favorites.includes(pid)) state.favorites.push(pid); });
+            localStorage.setItem('spgo_favs', JSON.stringify(state.favorites));
+            updateBadges();
+            renderExplore();
+            showToast('Roteiro adicionado!');
+        }
+
+        function renderEvents() {
+            document.getElementById('events-list').innerHTML = eventsData.map(ev => `
+                <div class="bg-white dark:bg-zinc-900 rounded-[1.75rem] p-6 border border-zinc-200 dark:border-zinc-800 space-y-2">
+                    <div class="flex items-center justify-between text-xs font-bold">
+                        <span class="text-accent uppercase tracking-wider">${ev.period}</span>
+                        <span class="text-zinc-400">${ev.location}</span>
+                    </div>
+                    <h3 class="font-display text-xl font-bold">${ev.title}</h3>
+                    <p class="text-sm text-zinc-600 dark:text-zinc-400">${ev.info}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderSavedTab() {
+            const saved = state.favorites.map(id => places.find(p => p.id === id)).filter(Boolean);
+            const minS = saved.reduce((a, p) => a + p.minCost, 0);
+            const maxS = saved.reduce((a, p) => a + p.maxCost, 0);
+            document.getElementById('budget-range-text').textContent = `R$ ${minS} — R$ ${maxS}`;
+            document.getElementById('budget-detail-text').textContent = saved.length ? `${saved.length} locais salvos.` : 'Salve pontos para calcular.';
+            document.getElementById('visited-counter-badge').textContent = `${state.visited.length} visitados`;
+            document.getElementById('user-notes').value = state.notes;
+
+            const box = document.getElementById('saved-places-container');
+            box.innerHTML = saved.length ? `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    ${saved.map(p => `
+                        <div class="bg-white dark:bg-zinc-900 rounded-2xl p-4 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3">
+                            <div onclick="openPlaceModal('${p.id}')" class="cursor-pointer min-w-0">
+                                <h4 class="font-bold text-sm truncate">${p.emoji} ${p.name}</h4>
+                                <p class="text-xs text-zinc-500 truncate">${p.neighborhood} • ${p.priceLevel}</p>
+                            </div>
+                            <button onclick="toggleFavorite('${p.id}')" class="p-2 text-zinc-400 hover:text-accent cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+                        </div>
+                    `).join('')}
+                </div>
+            ` : `<p class="text-sm text-zinc-500">Nenhum local salvo ainda.</p>`;
+
+            renderChecklist();
+            lucide.createIcons();
+        }
+
+        function saveNotes() {
+            state.notes = document.getElementById('user-notes').value;
+            localStorage.setItem('spgo_notes', state.notes);
+        }
+
+        function addChecklistItem() {
+            const inp = document.getElementById('checklist-input');
+            if (!inp.value.trim()) return;
+            state.checklist.push({ id: Date.now(), text: inp.value.trim(), done: false });
+            localStorage.setItem('spgo_checklist', JSON.stringify(state.checklist));
+            inp.value = '';
+            renderChecklist();
+        }
+
+        function toggleChecklistItem(id) {
+            const it = state.checklist.find(c => c.id === id);
+            if (it) it.done = !it.done;
+            localStorage.setItem('spgo_checklist', JSON.stringify(state.checklist));
+            renderChecklist();
+        }
+
+        function deleteChecklistItem(id) {
+            state.checklist = state.checklist.filter(c => c.id !== id);
+            localStorage.setItem('spgo_checklist', JSON.stringify(state.checklist));
+            renderChecklist();
+        }
+
+        function renderChecklist() {
+            document.getElementById('checklist-items').innerHTML = state.checklist.map(c => `
+                <li class="flex items-center justify-between gap-2 text-sm py-1.5 border-b border-zinc-100 dark:border-zinc-800">
+                    <label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
+                        <input type="checkbox" ${c.done ? 'checked' : ''} onchange="toggleChecklistItem(${c.id})" class="accent-accent w-4 h-4">
+                        <span class="${c.done ? 'line-through text-zinc-400' : ''} truncate">${c.text}</span>
+                    </label>
+                    <button onclick="deleteChecklistItem(${c.id})" class="text-zinc-400 hover:text-accent cursor-pointer"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                </li>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function copyItineraryText() {
+            const saved = state.favorites.map(id => places.find(p => p.id === id)).filter(Boolean);
+            if (!saved.length) return showToast('Salve pelo menos um local');
+            const txt = ['SP.GO — Meu Roteiro', '', ...saved.map((p, i) => `${i + 1}. ${p.name} (${p.neighborhood})`)].join('\n');
+            const ta = document.createElement('textarea');
+            ta.value = txt;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); showToast('Roteiro copiado!'); } catch (e) { showToast('Erro ao copiar'); }
+            document.body.removeChild(ta);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            applyTheme();
+            renderCategoryFilters();
+            renderExplore();
+            renderItineraries();
+            renderEvents();
+            updateBadges();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
